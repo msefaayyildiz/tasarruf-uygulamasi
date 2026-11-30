@@ -1,6 +1,6 @@
-# Küçük Kalsın
+# Tasarruf Uygulaması
 
-**Bırakın küçük kalsın.** Harcamalarını, almaktan vazgeçtiklerini ve gelirlerini takip eden bir kişisel finans uygulaması. Uygulamanın fikri basit: bir şeyi almaktan vazgeçtiğinde onu da kaydet. Vazgeçtiklerin, cebinde kalan para olarak birikir.
+Harcamalarını, almaktan vazgeçtiklerini ve gelirlerini takip eden bir kişisel finans uygulaması. Uygulamanın fikri basit: bir şeyi almaktan vazgeçtiğinde onu da kaydet. Vazgeçtiklerin, cebinde kalan para olarak birikir.
 
 ## Özellikler
 

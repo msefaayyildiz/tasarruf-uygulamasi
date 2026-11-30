@@ -501,7 +501,7 @@ export default function SettingsScreen() {
               />
             </SettingsGroup>
             <AppText variant="caption" tone="tertiary" style={styles.footerCaption}>
-              Bırakın Küçük Kalsın — küçük harcamalar birikir; vazgeçtiklerin cebinde kalır.
+              Tasarruf Uygulaması — küçük harcamalar birikir; vazgeçtiklerin cebinde kalır.
             </AppText>
           </View>
         </View>
