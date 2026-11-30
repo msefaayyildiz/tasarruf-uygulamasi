@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/Icon';
 import { TxRow } from '@/components/TxRow';
 import { AppText, Card, EmptyState, IconButton, ProgressBar, ScreenHeader, SectionHeader, tap } from '@/components/ui';
-import { formatTL, MONTHS } from '@/lib/format';
+import { formatSignedTL, formatTL, MONTHS } from '@/lib/format';
+import { mainBalance, summarize } from '@/lib/portfolio';
 import { getRange, inRange, resistRate, savingStreak, totals } from '@/lib/stats';
 import type { TxKind } from '@/lib/types';
 import { useStore } from '@/store/useStore';
@@ -19,6 +20,9 @@ export default function OverviewScreen() {
   const transactions = useStore((s) => s.transactions);
   const budget = useStore((s) => s.settings.monthlyBudget);
   const setSettings = useStore((s) => s.setSettings);
+  const transfers = useStore((s) => s.transfers);
+  const trades = useStore((s) => s.trades);
+  const quotes = useStore((s) => s.quotes);
   // Ekranın açıldığı an: kalan gün hesabı için (render sırasında Date.now() çağırmamak adına).
   const [now] = useState(() => Date.now());
 
@@ -26,6 +30,9 @@ export default function OverviewScreen() {
   const month = useMemo(() => totals(inRange(transactions, getRange('month', 0, now))), [transactions, now]);
   const streak = useMemo(() => savingStreak(transactions, now), [transactions, now]);
   const resist = resistRate(month);
+  const balance = useMemo(() => mainBalance(transactions, transfers), [transactions, transfers]);
+  const portfolio = useMemo(() => summarize(transfers, trades, quotes), [transfers, trades, quotes]);
+  const hasInvest = transfers.length > 0;
 
   const d = new Date(now);
   const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -87,6 +94,43 @@ export default function OverviewScreen() {
             />
           </View>
         </Card>
+
+        {/* Bakiye ve yatırım */}
+        <Pressable onPress={() => router.push('/invest')} accessibilityRole="button" accessibilityLabel="Yatırım hesabını aç">
+          {({ pressed }) => (
+            <Card style={[styles.balanceCard, { opacity: pressed ? 0.75 : 1 }]}>
+              <View style={styles.balanceCol}>
+                <AppText variant="overline" tone="tertiary">
+                  Ana bakiye
+                </AppText>
+                <AppText variant="headline" numeric color={balance < 0 ? c.negative : undefined} numberOfLines={1} adjustsFontSizeToFit>
+                  {formatTL(balance, { sign: balance < 0 ? '-' : undefined })}
+                </AppText>
+                <AppText variant="caption" tone="tertiary">
+                  Gelir − harcama
+                </AppText>
+              </View>
+              <View style={[styles.vDivider, { backgroundColor: c.border }]} />
+              <View style={styles.balanceCol}>
+                <AppText variant="overline" tone="tertiary">
+                  Yatırım hesabı
+                </AppText>
+                <AppText variant="headline" numeric numberOfLines={1} adjustsFontSizeToFit>
+                  {formatTL(portfolio.total)}
+                </AppText>
+                {hasInvest ? (
+                  <AppText variant="caption" numeric color={portfolio.totalPL >= 0 ? c.positive : c.negative}>
+                    {formatSignedTL(portfolio.totalPL)} kâr/zarar
+                  </AppText>
+                ) : (
+                  <AppText variant="caption" color={c.accent}>
+                    Para aktar →
+                  </AppText>
+                )}
+              </View>
+            </Card>
+          )}
+        </Pressable>
 
         {/* Hızlı ekleme */}
         <View style={styles.actions}>
@@ -248,6 +292,8 @@ const styles = StyleSheet.create({
   metric: { flex: 1, gap: 4 },
   vDivider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', marginHorizontal: space.md },
   actions: { flexDirection: 'row', gap: space.sm },
+  balanceCard: { flexDirection: 'row', alignItems: 'stretch' },
+  balanceCol: { flex: 1, gap: 4 },
   tile: {
     flex: 1,
     borderRadius: radius.lg,

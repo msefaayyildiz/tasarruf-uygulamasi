@@ -105,20 +105,24 @@ export function TransactionForm({ initial, presetKind }: { initial?: Transaction
 
   function remove() {
     if (!initial) return;
-    Alert.alert('Kaydı sil', 'Bu işlem silinecek.', [
-      { text: 'Vazgeç', style: 'cancel' },
-      {
-        text: 'Sil',
-        style: 'destructive',
-        onPress: () => {
-          const removed = removeTransaction(initial.id);
-          router.back();
-          if (removed) {
-            toast.show({ title: 'Kayıt silindi', action: { label: 'Geri al', onPress: () => restoreTransaction(removed) } });
-          }
+    Alert.alert(
+      'Kaydı kalıcı olarak sil',
+      'Kayıt tamamen silinir; ana bakiyen ve analizlerin buna göre değişir. Yalnızca listeden kaldırmak istiyorsan İşlemler ekranında kayda uzun bas.',
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Kalıcı olarak sil',
+          style: 'destructive',
+          onPress: () => {
+            const removed = removeTransaction(initial.id);
+            router.back();
+            if (removed) {
+              toast.show({ title: 'Kayıt silindi', action: { label: 'Geri al', onPress: () => restoreTransaction(removed) } });
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   const isToday = formatDayHeader(createdAt, openedAt) === 'Bugün';

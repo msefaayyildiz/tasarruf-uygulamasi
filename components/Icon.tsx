@@ -11,6 +11,7 @@ export const ICONS = {
   analytics: { ios: 'chart.bar.xaxis', android: 'bar_chart' },
   history: { ios: 'list.bullet.rectangle', android: 'receipt_long' },
   settings: { ios: 'gearshape.fill', android: 'settings' },
+  invest: { ios: 'chart.pie.fill', android: 'pie_chart' },
   // Eylemler
   add: { ios: 'plus', android: 'add' },
   close: { ios: 'xmark', android: 'close' },
@@ -31,6 +32,15 @@ export const ICONS = {
   sun: { ios: 'sun.max.fill', android: 'light_mode' },
   moon: { ios: 'moon.fill', android: 'dark_mode' },
   palette: { ios: 'paintpalette', android: 'palette' },
+  // Yatırım
+  deposit: { ios: 'arrow.down.circle.fill', android: 'arrow_circle_down' },
+  withdraw: { ios: 'arrow.up.circle.fill', android: 'arrow_circle_up' },
+  buy: { ios: 'plus.circle.fill', android: 'add_circle' },
+  sell: { ios: 'minus.circle.fill', android: 'do_not_disturb_on' },
+  refresh: { ios: 'arrow.clockwise', android: 'refresh' },
+  stock: { ios: 'chart.line.uptrend.xyaxis', android: 'candlestick_chart' },
+  cash: { ios: 'turkishlirasign.circle.fill', android: 'currency_lira' },
+  transfer: { ios: 'arrow.left.arrow.right', android: 'sync_alt' },
   // Anlam
   spend: { ios: 'arrow.up.right', android: 'north_east' },
   save: { ios: 'shield.lefthalf.filled', android: 'savings' },

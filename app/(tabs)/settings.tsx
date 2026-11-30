@@ -30,7 +30,9 @@ import {
   tap,
   type SegmentOption,
 } from '@/components/ui';
+import { mergeById, parseInvestmentBackup } from '@/lib/backup';
 import { amountToInput, formatTL, parseAmount } from '@/lib/format';
+import { ledgerError } from '@/lib/portfolio';
 import { getRange, inRange, totals } from '@/lib/stats';
 import type { ThemeMode, Transaction, TxKind, TxNature } from '@/lib/types';
 import { useStore } from '@/store/useStore';
@@ -172,6 +174,9 @@ export default function SettingsScreen() {
   const setSettings = useStore((s) => s.setSettings);
   const loadSampleData = useStore((s) => s.loadSampleData);
   const replaceAll = useStore((s) => s.replaceAll);
+  const transfers = useStore((s) => s.transfers);
+  const trades = useStore((s) => s.trades);
+  const replaceInvestments = useStore((s) => s.replaceInvestments);
   const clearAll = useStore((s) => s.clearAll);
 
   const [budgetInput, setBudgetInput] = useState(() => amountToInput(settings.monthlyBudget));
@@ -232,7 +237,7 @@ export default function SettingsScreen() {
   const handleExport = async () => {
     tap();
     const payload = JSON.stringify(
-      { version: 1, exportedAt: Date.now(), transactions },
+      { version: 2, exportedAt: Date.now(), transactions, transfers, trades },
       null,
       2,
     );
@@ -245,7 +250,8 @@ export default function SettingsScreen() {
 
   const handleImportSubmit = () => {
     const imported = parseImportJson(importText);
-    if (imported === null) {
+    const invest = parseInvestmentBackup(importText);
+    if (imported === null || invest === null) {
       Alert.alert(
         'Geçersiz JSON',
         'Girilen veri beklenen biçimde değil. Lütfen geçerli bir dışa aktarma JSON metni yapıştır.',
@@ -255,7 +261,7 @@ export default function SettingsScreen() {
 
     Alert.alert(
       'İçe aktar',
-      `${imported.length} kayıt doğrulandı. Mevcut kayıtlarınla nasıl birleştirilsin?`,
+      `${imported.length} kayıt${invest.transfers.length + invest.trades.length > 0 ? ` ve ${invest.transfers.length + invest.trades.length} yatırım işlemi` : ''} doğrulandı. Mevcut kayıtlarınla nasıl birleştirilsin?`,
       [
         { text: 'Vazgeç', style: 'cancel' },
         {
@@ -271,7 +277,15 @@ export default function SettingsScreen() {
                 added++;
               }
             }
+            const nextTransfers = mergeById(transfers, invest.transfers);
+            const nextTrades = mergeById(trades, invest.trades);
+            const err = ledgerError(nextTransfers, nextTrades);
+            if (err) {
+              Alert.alert('İçe aktarılamadı', `Yatırım kayıtları mevcut kayıtlarla tutarsız: ${err}`);
+              return;
+            }
             replaceAll([...byId.values()]);
+            replaceInvestments(nextTransfers, nextTrades);
             setImportText('');
             setImportVisible(false);
             const skipped = imported.length - added;
@@ -289,7 +303,13 @@ export default function SettingsScreen() {
             tap();
             const byId = new Map<string, Transaction>();
             for (const tx of imported) byId.set(tx.id, tx);
+            const err = ledgerError(invest.transfers, invest.trades);
+            if (err) {
+              Alert.alert('İçe aktarılamadı', `Yedekteki yatırım kayıtları tutarsız: ${err}`);
+              return;
+            }
             replaceAll([...byId.values()]);
+            replaceInvestments(invest.transfers, invest.trades);
             setImportText('');
             setImportVisible(false);
             toast.show({ title: `${imported.length} kayıt içe aktarıldı`, tone: 'positive' });
@@ -303,7 +323,7 @@ export default function SettingsScreen() {
     tap();
     Alert.alert(
       'Tüm verileri sil',
-      'Tüm kayıtlar kalıcı olarak silinecek. Devam etmek istiyor musun?',
+      'Tüm gelir, harcama ve yatırım kayıtların kalıcı olarak silinecek. Devam etmek istiyor musun?',
       [
         { text: 'Vazgeç', style: 'cancel' },
         {

@@ -6,11 +6,12 @@ Harcamalarını, almaktan vazgeçtiklerini ve gelirlerini takip eden bir kişise
 
 - **Özet:** Toplam vazgeçilen tutar, aylık harcama / gelir / net, aylık bütçe ve günlük harcama hakkı, vazgeçme serisi ve oranı, son işlemler.
 - **Hızlı kayıt:** Vazgeçtim / Harcama / Gelir. Büyük tutar girişi (binlik ayırma otomatik), Keyfi / Zorunlu ayrımı, kategori, tarih ve not.
+- **Yatırım:** Ana bakiyeden yatırım hesabına para aktarma ve geri çekme. BİST hisselerini lot bazında alma/satma, ortalama maliyet, kâr/zarar ve getiri yüzdeleri, 1 ay / 3 ay / 6 ay / 1 yıl değişim, hisse detayında fiyat grafiği. Fiyatlar Yahoo Finance'ten alınır; erişilemezse otomatik olarak TradingView (fiyat) ve İş Yatırım (geçmiş) kullanılır. Veriler ~15 dk gecikmelidir. **Gerçek para hareketi ya da gerçek alım satım yoktur;** bu bölüm yalnızca takip içindir.
 - **Analiz:** Haftalık, aylık ve yıllık grafikler. Kategori dağılımı, keyfi–zorunlu oranı, öne çıkan harcamalar ve önceki döneme göre karşılaştırma.
-- **İşlemler:** Gün gün gruplanmış liste, arama, tür ve kategori filtresi. Düzenleme, silme ve geri alma.
+- **İşlemler:** Günlük / haftalık / aylık görünüm (son 1 ay), gün gün gruplanmış liste, arama, tür ve kategori filtresi. Kayıtlar listeden silinmez; dokunarak düzeltilir.
 - **Ayarlar:** Açık / koyu / sistem teması, aylık bütçe, JSON olarak dışa ve içe aktarma, örnek veri.
 - Sekmeler arasında kaydırarak geçiş.
-- Veriler yalnız cihazda saklanır. Hesap ya da internet bağlantısı gerekmez.
+- Veriler yalnız cihazda saklanır; hesap gerekmez. İnternet yalnızca hisse fiyatlarını almak için kullanılır.
 
 ## Teknoloji
 

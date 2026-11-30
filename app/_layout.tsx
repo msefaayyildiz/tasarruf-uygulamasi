@@ -47,6 +47,10 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="tx/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="tx/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="invest/transfer" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="invest/trade" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="invest/edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="invest/[symbol]" />
       </Stack>
       <ToastHost />
     </ThemeProvider>

@@ -114,3 +114,21 @@ export function formatDayHeader(ts: number, now = Date.now()): string {
   const sameYear = d.getFullYear() === today.getFullYear();
   return `${formatDate(ts, !sameYear)}, ${WEEKDAYS_LONG[d.getDay()]}`;
 }
+
+/**
+ * Oranı Türkçe yüzde olarak yazar: 0.0346 -> "%3,46". sign: true ise artıya "+" ekler
+ * (eksi her zaman "−" ile yazılır). digits: ondalık hane sayısı.
+ */
+export function formatPct(ratio: number, opts: { sign?: boolean; digits?: number } = {}): string {
+  const digits = opts.digits ?? 2;
+  const v = ratio * 100;
+  const abs = Math.abs(v).toFixed(digits).replace('.', ',');
+  const prefix = v < 0 && Math.abs(v) >= 0.5 * 10 ** -digits ? '−' : opts.sign && v > 0 ? '+' : '';
+  return `${prefix}%${abs}`;
+}
+
+/** Tutarı işaretiyle yazar: 973.5 -> "+₺973,50", -12 -> "−₺12". */
+export function formatSignedTL(value: number): string {
+  if (Math.abs(value) < 0.005) return formatTL(0);
+  return (value > 0 ? '+' : '−') + formatTL(Math.abs(value));
+}

@@ -30,3 +30,49 @@ export interface Settings {
 }
 
 export type Period = 'week' | 'month' | 'year';
+
+// ------------------------------------------------------------------ Yatırım
+// Uygulamada gerçek para hareketi yoktur; aşağıdakiler kullanıcının kendi kayıtlarıdır.
+
+/** Ana bakiye ile yatırım hesabı arasında aktarım. in: ana bakiyeden yatırıma, out: yatırımdan ana bakiyeye. */
+export interface InvestTransfer {
+  id: string;
+  direction: 'in' | 'out';
+  amount: number;
+  createdAt: number;
+}
+
+/** BİST hisse alım/satım kaydı. 1 lot = 1 pay. */
+export interface Trade {
+  id: string;
+  /** Yahoo'daki ".IS" eki olmadan, ör. "THYAO" */
+  symbol: string;
+  side: 'buy' | 'sell';
+  lots: number;
+  /** Pay başına fiyat (TL) */
+  price: number;
+  createdAt: number;
+}
+
+export interface PricePoint {
+  /** Epoch ms (gün kapanışı) */
+  t: number;
+  /** Kapanış fiyatı */
+  c: number;
+}
+
+export interface Quote {
+  symbol: string;
+  name: string;
+  price: number;
+  /** Önceki günün kapanışı (günlük değişim için) */
+  prevClose: number;
+  /** Fiyatın piyasa zamanı (epoch ms) */
+  marketTime: number;
+  /** Verinin uygulamaya çekildiği an (epoch ms) */
+  fetchedAt: number;
+  /** Son 1 yılın günlük kapanışları, eskiden yeniye */
+  history: PricePoint[];
+  /** Verinin geldiği kaynak: ana kaynak (Yahoo) ya da yedek (TradingView + İş Yatırım) */
+  source?: 'yahoo' | 'backup';
+}

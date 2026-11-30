@@ -9,18 +9,16 @@ import { space, useTheme } from '@/theme';
 
 /**
  * Tek bir işlem satırı. Dokununca düzenleme ekranını (/tx/[id]) açar.
- * showDate: saatin yanında tarihi de gösterir. onLongPress: uzun basınca (ör. silme).
+ * showDate: saatin yanında tarihi de gösterir. Kayıtlar listeden silinmez; yalnız dokunup düzeltilir.
  */
 export function TxRow({
   tx,
   showDate = false,
   last = false,
-  onLongPress,
 }: {
   tx: Transaction;
   showDate?: boolean;
   last?: boolean;
-  onLongPress?: (tx: Transaction) => void;
 }) {
   const { c } = useTheme();
   const cat = getCategory(tx.categoryId);
@@ -34,7 +32,6 @@ export function TxRow({
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/tx/[id]', params: { id: tx.id } })}
-      onLongPress={onLongPress ? () => onLongPress(tx) : undefined}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
       <CategoryBadge categoryId={tx.categoryId} />
       <View style={[styles.body, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }]}>

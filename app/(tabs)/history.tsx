@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
-  Alert,
   ScrollView,
   SectionList,
   StyleSheet,
@@ -11,7 +10,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { toast } from '@/components/Toast';
 import { TxRow } from '@/components/TxRow';
 import {
   AppText,
@@ -21,17 +19,27 @@ import {
   IconButton,
   ScreenHeader,
   Segmented,
-  tap,
   type SegmentOption,
 } from '@/components/ui';
 import { CATEGORIES } from '@/lib/categories';
 import { formatDayHeader, formatTL } from '@/lib/format';
 import { totals } from '@/lib/stats';
 import type { Transaction, TxKind } from '@/lib/types';
-import { useStore } from '@/store/useStore';
+import { ACTIVITY_WINDOW_MS, useStore } from '@/store/useStore';
 import { radius, space, type, useTheme } from '@/theme';
 
 type KindFilter = 'all' | TxKind;
+type RangeFilter = 'day' | 'week' | 'month';
+
+const RANGE_OPTIONS: SegmentOption<RangeFilter>[] = [
+  { value: 'day', label: 'Günlük' },
+  { value: 'week', label: 'Haftalık' },
+  { value: 'month', label: 'Aylık' },
+];
+
+const RANGE_LABEL: Record<RangeFilter, string> = { day: 'Bugün', week: 'Son 7 gün', month: 'Son 1 ay' };
+const DAY_MS = 86_400_000;
+
 
 interface DaySection {
   key: string;
@@ -49,12 +57,18 @@ function dayKeyOf(ts: number): string {
 export default function HistoryScreen() {
   const { c } = useTheme();
   const transactions = useStore((s) => s.transactions);
-  const removeTransaction = useStore((s) => s.removeTransaction);
-  const restoreTransaction = useStore((s) => s.restoreTransaction);
 
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [range, setRange] = useState<RangeFilter>('week');
+  // Pencere başlangıcı için "şimdi"; dönem değiştirilince tazelenir (render'da Date.now() çağrılmaz).
+  const [now, setNow] = useState(() => Date.now());
+
+  const changeRange = (next: RangeFilter) => {
+    setNow(Date.now());
+    setRange(next);
+  };
 
   const kindOptions = useMemo<SegmentOption<KindFilter>[]>(
     () => [
@@ -66,15 +80,28 @@ export default function HistoryScreen() {
     [c.income, c.positive],
   );
 
+  // Listede görünenler: seçilen dönemdeki (en fazla son 1 ay) kayıtlar.
+  // Daha eski kayıtlar silinmez; bakiye ve analizler hepsini saymaya devam eder.
+  const visible = useMemo(() => {
+    const today = new Date(now);
+    const from =
+      range === 'day'
+        ? new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
+        : range === 'week'
+          ? now - 7 * DAY_MS
+          : now - ACTIVITY_WINDOW_MS;
+    return transactions.filter((tx) => tx.createdAt >= from);
+  }, [transactions, range, now]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr');
-    return transactions.filter((tx) => {
+    return visible.filter((tx) => {
       if (kindFilter !== 'all' && tx.kind !== kindFilter) return false;
       if (categoryId !== null && tx.categoryId !== categoryId) return false;
       if (q.length > 0 && !tx.title.toLocaleLowerCase('tr').includes(q)) return false;
       return true;
     });
-  }, [transactions, kindFilter, categoryId, query]);
+  }, [visible, kindFilter, categoryId, query]);
 
   const summary = useMemo(() => totals(filtered), [filtered]);
 
@@ -101,37 +128,6 @@ export default function HistoryScreen() {
     return [...map.values()];
   }, [filtered]);
 
-  const handleDelete = useCallback(
-    (tx: Transaction) => {
-      tap();
-      const removed = removeTransaction(tx.id);
-      if (!removed) return;
-      toast.show({
-        title: 'Kayıt silindi',
-        tone: 'neutral',
-        action: {
-          label: 'Geri al',
-          onPress: () => {
-            tap();
-            restoreTransaction(removed);
-          },
-        },
-      });
-    },
-    [removeTransaction, restoreTransaction],
-  );
-
-  const confirmDelete = useCallback(
-    (tx: Transaction) => {
-      tap();
-      Alert.alert('Kaydı sil', 'Bu işlem silinecek.', [
-        { text: 'Vazgeç', style: 'cancel' },
-        { text: 'Sil', style: 'destructive', onPress: () => handleDelete(tx) },
-      ]);
-    },
-    [handleDelete],
-  );
-
   const renderItem = useCallback(
     ({ item, index, section }: SectionListRenderItemInfo<Transaction, DaySection>) => {
       const isFirst = index === 0;
@@ -144,11 +140,11 @@ export default function HistoryScreen() {
             isFirst && styles.cardFirst,
             isLast && styles.cardLast,
           ]}>
-          <TxRow tx={item} last={isLast} onLongPress={confirmDelete} />
+          <TxRow tx={item} last={isLast} />
         </View>
       );
     },
-    [c.border, c.surface, confirmDelete],
+    [c.border, c.surface],
   );
 
   const renderSectionHeader = useCallback(
@@ -203,8 +199,15 @@ export default function HistoryScreen() {
 
   const isFiltered = query.trim().length > 0 || kindFilter !== 'all' || categoryId !== null;
   const countLabel = isFiltered
-    ? `${filtered.length} / ${transactions.length} kayıt`
-    : `${transactions.length} kayıt`;
+    ? `${RANGE_LABEL[range]} · ${filtered.length} / ${visible.length} kayıt`
+    : `${RANGE_LABEL[range]} · ${visible.length} kayıt`;
+
+  const listFooter = (
+    <AppText variant="caption" tone="tertiary" style={styles.footNote}>
+      Son 1 ayın kayıtları gösterilir; daha eskiler listeden otomatik kalkar ama silinmez. Bir kaydı düzeltmek için
+      üzerine dokun.
+    </AppText>
+  );
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: c.bg }]}>
@@ -234,6 +237,8 @@ export default function HistoryScreen() {
               />
             ) : null}
           </View>
+
+          <Segmented options={RANGE_OPTIONS} value={range} onChange={changeRange} />
 
           <Segmented options={kindOptions} value={kindFilter} onChange={setKindFilter} />
 
@@ -271,11 +276,15 @@ export default function HistoryScreen() {
         </View>
       ) : filtered.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <EmptyState
-            icon="search"
-            title="Sonuç bulunamadı"
-            subtitle="Filtreleri değiştirmeyi dene."
-          />
+          {isFiltered ? (
+            <EmptyState icon="search" title="Sonuç bulunamadı" subtitle="Filtreleri değiştirmeyi dene." />
+          ) : (
+            <EmptyState
+              icon="history"
+              title="Bu dönemde kayıt yok"
+              subtitle="Başka bir dönem seçebilirsin. 1 aydan eski kayıtlar listede gösterilmez."
+            />
+          )}
         </View>
       ) : (
         <SectionList<Transaction, DaySection>
@@ -284,6 +293,7 @@ export default function HistoryScreen() {
           renderItem={renderItem}
           renderSectionHeader={renderSectionHeader}
           ListHeaderComponent={listHeader}
+          ListFooterComponent={listFooter}
           stickySectionHeadersEnabled={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -297,6 +307,7 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  footNote: { marginTop: space.sm, marginHorizontal: space.xs },
   topArea: {
     paddingHorizontal: space.lg,
     paddingBottom: space.md,

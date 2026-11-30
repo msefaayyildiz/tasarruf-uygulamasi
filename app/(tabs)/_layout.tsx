@@ -48,6 +48,15 @@ export default function TabLayout() {
         }}
       />
       <TopTabs.Screen
+        name="invest"
+        options={{
+          title: 'Yatırım',
+          tabBarIcon: ({ color }) => (
+            <Icon name="invest" size={22} color={color} />
+          ),
+        }}
+      />
+      <TopTabs.Screen
         name="stats"
         options={{
           title: 'Analiz',
