@@ -45,3 +45,6 @@ yarn-error.*
 .claude/
 AGENTS.md
 CLAUDE.md
+
+# web sunucusunun kişisel link verileri (asla depoya gönderilmez)
+data/

@@ -26,8 +26,6 @@ export const ICONS = {
   note: { ios: 'text.alignleft', android: 'notes' },
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },
   export: { ios: 'square.and.arrow.up', android: 'ios_share' },
-  import: { ios: 'square.and.arrow.down', android: 'download' },
-  sample: { ios: 'wand.and.stars', android: 'auto_awesome' },
   info: { ios: 'info.circle', android: 'info' },
   sun: { ios: 'sun.max.fill', android: 'light_mode' },
   moon: { ios: 'moon.fill', android: 'dark_mode' },

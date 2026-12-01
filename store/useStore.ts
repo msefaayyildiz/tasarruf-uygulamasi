@@ -7,8 +7,8 @@ import { readLegacy } from '@/lib/legacy';
 import { formatTL } from '@/lib/format';
 import { fetchQuotes, normalizeSymbol } from '@/lib/market';
 import { ledgerError, mainBalance, positions, priceAt, transferUsage } from '@/lib/portfolio';
-import { makeSampleData } from '@/lib/sample';
 import type { InvestTransfer, Quote, Settings, Trade, Transaction } from '@/lib/types';
+import { onRemoteConflict, webStateStorage } from '@/lib/webSession';
 
 export type NewTransaction = Omit<Transaction, 'id' | 'createdAt'> & { createdAt?: number };
 
@@ -25,9 +25,7 @@ interface State {
   removeTransaction: (id: string) => Transaction | undefined;
   /** Silineni geri almak için. */
   restoreTransaction: (tx: Transaction) => void;
-  replaceAll: (txs: Transaction[]) => void;
   clearAll: () => void;
-  loadSampleData: () => void;
   setSettings: (patch: Partial<Settings>) => void;
 
   // ---- Yatırım (gerçek para hareketi yoktur; kullanıcının kayıtlarıdır)
@@ -48,7 +46,6 @@ interface State {
   upsertQuotes: (quotes: Quote[]) => void;
   /** Verilen (yoksa portföydeki tüm) sembollerin fiyatını yeniler; başarısız olanları döndürür. */
   refreshQuotes: (symbols?: string[]) => Promise<{ symbol: string; error: string }[]>;
-  replaceInvestments: (transfers: InvestTransfer[], trades: Trade[]) => void;
 }
 
 /** Alım/satım fiyatının kayıtlı piyasa fiyatından en fazla sapabileceği oran. */
@@ -99,16 +96,9 @@ export const useStore = create<State>()(
 
       restoreTransaction: (tx) => set({ transactions: sortDesc([tx, ...get().transactions.filter((t) => t.id !== tx.id)]) }),
 
-      replaceAll: (txs) => set({ transactions: sortDesc(txs) }),
 
       clearAll: () => set({ transactions: [], transfers: [], trades: [], quotes: {} }),
 
-      // Örnek kayıtların id'leri sabit; ikinci yüklemede kopya oluşmasın diye eskileri değiştirir.
-      loadSampleData: () => {
-        const sample = makeSampleData();
-        const ids = new Set(sample.map((t) => t.id));
-        set({ transactions: sortDesc([...sample, ...get().transactions.filter((t) => !ids.has(t.id))]) });
-      },
 
       setSettings: (patch) => set({ settings: { ...get().settings, ...patch } }),
 
@@ -252,16 +242,12 @@ export const useStore = create<State>()(
         }
       },
 
-      replaceInvestments: (transfers, trades) =>
-        set({
-          transfers: [...transfers].sort((a, b) => b.createdAt - a.createdAt),
-          trades: [...trades].sort((a, b) => b.createdAt - a.createdAt),
-        }),
     }),
     {
       name: 'kucuk-isler-v1',
       version: 1,
-      storage: createJSONStorage(() => AsyncStorage),
+      // Mobil: cihazda kalıcı (AsyncStorage). Web: ana linkte sekmeye özel, kişisel linkte sunucu (lib/webSession).
+      storage: createJSONStorage(() => webStateStorage() ?? AsyncStorage),
       partialize: (s) => ({
         transactions: s.transactions,
         settings: s.settings,
@@ -279,7 +265,8 @@ export const useStore = create<State>()(
 /** İlk sürümün verilerini (varsa) bir kez içe alır; kopya oluşturmaz. */
 async function importLegacyOnce() {
   // Web'de sunucu tarafı render sırasında (Node) depolama yoktur; orada hiçbir şey yapma.
-  if (Platform.OS === 'web' && typeof window === 'undefined') return;
+  // Eski sürüm yalnız mobilde vardı; web'de (ve sunucu tarafı derlemede) yapılacak bir şey yok.
+  if (Platform.OS === 'web') return;
   try {
     await importLegacy();
   } catch {
@@ -304,3 +291,8 @@ async function importLegacy() {
 /** Son işlemler ve İşlemler listeleri bu kadar eski kayıtları göstermez (kayıtların kendisi silinmez). */
 export const ACTIVITY_WINDOW_MS = 30 * 86_400_000;
 
+
+// Kişisel linkte başka bir cihaz daha yeni veri kaydettiyse sunucudakini yeniden yükle.
+onRemoteConflict(() => {
+  void useStore.persist.rehydrate();
+});

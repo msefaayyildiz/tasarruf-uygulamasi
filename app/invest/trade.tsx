@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -14,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmountInput } from '@/components/AmountInput';
+import { showDialog } from '@/components/Dialog';
 import { Icon, type IconName } from '@/components/Icon';
 import { toast } from '@/components/Toast';
 import { AppText, Button, Card, Chip, Divider, IconButton, tap } from '@/components/ui';
@@ -114,7 +114,7 @@ export default function TradeScreen() {
       .catch((e: unknown) => {
         if (cancelled) return;
         if (e instanceof MarketError && e.code === 'not_found') {
-          Alert.alert('Hisse bulunamadı', e.message);
+          showDialog('Hisse bulunamadı', e.message);
           setSelectedSymbol(null);
           setSide('buy');
           setFetchState(null);
@@ -169,7 +169,7 @@ export default function TradeScreen() {
       if (!mountedRef.current) return;
       const title = e instanceof MarketError && e.code === 'not_found' ? 'Hisse bulunamadı' : 'Fiyat alınamadı';
       const message = e instanceof Error ? e.message : 'Fiyat alınamadı.';
-      Alert.alert(title, message);
+      showDialog(title, message);
     } finally {
       if (mountedRef.current) setValidating(false);
     }
@@ -409,7 +409,7 @@ export default function TradeScreen() {
     if (!selectedSymbol || !validLots || price === null) return;
     const res = addTrade({ symbol: selectedSymbol, side, lots, price });
     if (!res.ok) {
-      Alert.alert('İşlem kaydedilemedi', res.error);
+      showDialog('İşlem kaydedilemedi', res.error);
       return;
     }
     const orderTotal = Math.round(res.value.lots * res.value.price * 100) / 100;
@@ -887,7 +887,8 @@ const styles = StyleSheet.create({
   lotsInput: {
     ...typeScale.headline,
     fontVariant: ['tabular-nums'],
-    minWidth: 56,
+    // Sabit genişlik: web'de <input> varsayılan ~170px gelip düğmeyi kartın dışına taşıyordu.
+    width: 72,
     textAlign: 'center',
     paddingVertical: 6,
   },

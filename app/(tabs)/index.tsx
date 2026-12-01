@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { SessionBanner } from '@/components/Session';
 import { TxRow } from '@/components/TxRow';
 import { AppText, Card, EmptyState, IconButton, ProgressBar, ScreenHeader, SectionHeader, tap } from '@/components/ui';
 import { formatSignedTL, formatTL, MONTHS } from '@/lib/format';
@@ -58,6 +59,9 @@ export default function OverviewScreen() {
             />
           }
         />
+
+        {/* Web: geçici oturum uyarısı ya da kişisel link durumu */}
+        <SessionBanner />
 
         {/* Ana kart: toplam vazgeçilen */}
         <Card style={{ gap: space.lg }}>
@@ -212,7 +216,7 @@ export default function OverviewScreen() {
               <EmptyState
                 icon="wallet"
                 title="Henüz kayıt yok"
-                subtitle="Yukarıdaki düğmelerle ilk kaydını ekle. Denemek için Ayarlar'dan örnek veri de yükleyebilirsin."
+                subtitle="Yukarıdaki düğmelerle ilk kaydını ekle."
               />
             ) : (
               recent.map((t, i) => <TxRow key={t.id} tx={t} showDate last={i === recent.length - 1} />)

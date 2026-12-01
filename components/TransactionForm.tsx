@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmountInput } from '@/components/AmountInput';
-import { toast } from '@/components/Toast';
+import { showDialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
+import { toast } from '@/components/Toast';
 import { AppText, Button, Card, Chip, Divider, IconButton, Segmented, type SegmentOption } from '@/components/ui';
 import { categoriesFor, defaultCategoryFor, getCategory } from '@/lib/categories';
 import { amountToInput, formatDayHeader, formatTime, formatTL, parseAmount } from '@/lib/format';
@@ -62,7 +63,7 @@ export function TransactionForm({ initial, presetKind }: { initial?: Transaction
   function save() {
     const value = parseAmount(amount);
     if (value === null) {
-      Alert.alert('Tutar gerekli', 'Lütfen sıfırdan büyük bir tutar gir.');
+      showDialog('Tutar gerekli', 'Lütfen sıfırdan büyük bir tutar gir.');
       return;
     }
     const name = title.trim() || getCategory(categoryId).label;
@@ -105,7 +106,7 @@ export function TransactionForm({ initial, presetKind }: { initial?: Transaction
 
   function remove() {
     if (!initial) return;
-    Alert.alert(
+    showDialog(
       'Kaydı kalıcı olarak sil',
       'Kayıt tamamen silinir; ana bakiyen ve analizlerin buna göre değişir. Yalnızca listeden kaldırmak istiyorsan İşlemler ekranında kayda uzun bas.',
       [

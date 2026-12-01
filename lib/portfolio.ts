@@ -85,7 +85,39 @@ export interface Holding extends Position {
   dayChangePct: number;
 }
 
-export function holdings(trades: Trade[], quotes: Record<string, Quote>): Holding[] {
+/** Yerel saatle bugünün başlangıcı (00:00). */
+export function startOfDay(ts: number): number {
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+/**
+ * Bir hissenin bugünkü kâr/zararı (aracı kurum yöntemi):
+ *   (şu anki değer + bugünkü satış gelirleri) − (gün başı lotların dünkü kapanıştan değeri + bugünkü alım maliyeti)
+ * Böylece bugün alınan lotlar alış fiyatına, bugün satılanlar satış fiyatına göre ölçülür.
+ * Fiyat yoksa 0. Dönen `base`, yüzde için payda (gün başı değer + bugünkü alımlar).
+ */
+export function dayPL(trades: Trade[], quote: Quote | undefined, symbol: string, now = Date.now()): { pl: number; base: number } {
+  if (!quote) return { pl: 0, base: 0 };
+  const dayStart = startOfDay(now);
+  let lotsAtStart = 0;
+  let lotsNow = 0;
+  let buyCost = 0;
+  let sellProceeds = 0;
+  for (const t of trades) {
+    if (t.symbol !== symbol || t.createdAt > now) continue;
+    const signed = t.side === 'buy' ? t.lots : -t.lots;
+    lotsNow += signed;
+    if (t.createdAt < dayStart) lotsAtStart += signed;
+    else if (t.side === 'buy') buyCost += t.lots * t.price;
+    else sellProceeds += t.lots * t.price;
+  }
+  const base = lotsAtStart * quote.prevClose + buyCost;
+  const pl = lotsNow * quote.price + sellProceeds - base;
+  return { pl: round2(pl), base: round2(base) };
+}
+
+export function holdings(trades: Trade[], quotes: Record<string, Quote>, now = Date.now()): Holding[] {
   const out: Holding[] = [];
   for (const p of positions(trades).values()) {
     if (p.lots <= 0) continue;
@@ -93,7 +125,7 @@ export function holdings(trades: Trade[], quotes: Record<string, Quote>): Holdin
     const price = q?.price ?? p.avgCost;
     const marketValue = p.lots * price;
     const unrealized = marketValue - p.cost;
-    const dayChange = q ? p.lots * (q.price - q.prevClose) : 0;
+    const day = dayPL(trades, q, p.symbol, now);
     out.push({
       ...p,
       name: q?.name ?? p.symbol,
@@ -102,8 +134,8 @@ export function holdings(trades: Trade[], quotes: Record<string, Quote>): Holdin
       marketValue: round2(marketValue),
       unrealized: round2(unrealized),
       returnPct: p.cost > 0 ? unrealized / p.cost : 0,
-      dayChange: round2(dayChange),
-      dayChangePct: q && q.prevClose > 0 ? (q.price - q.prevClose) / q.prevClose : 0,
+      dayChange: day.pl,
+      dayChangePct: day.base > 0 ? day.pl / day.base : 0,
     });
   }
   return out.sort((a, b) => b.marketValue - a.marketValue);
@@ -127,8 +159,13 @@ export interface PortfolioSummary {
   netInvested: number;
 }
 
-export function summarize(transfers: InvestTransfer[], trades: Trade[], quotes: Record<string, Quote>): PortfolioSummary {
-  const hs = holdings(trades, quotes);
+export function summarize(
+  transfers: InvestTransfer[],
+  trades: Trade[],
+  quotes: Record<string, Quote>,
+  now = Date.now(),
+): PortfolioSummary {
+  const hs = holdings(trades, quotes, now);
   const cash = investCash(transfers, trades);
   const stocksValue = hs.reduce((s, h) => s + h.marketValue, 0);
   const stocksCost = hs.reduce((s, h) => s + h.cost, 0);
@@ -145,7 +182,10 @@ export function summarize(transfers: InvestTransfer[], trades: Trade[], quotes: 
     realized: round2(realized),
     totalPL: round2(unrealized + realized),
     returnPct: stocksCost > 0 ? unrealized / stocksCost : 0,
-    dayChange: round2(hs.reduce((s, h) => s + h.dayChange, 0)),
+    // Elde olanlar + bugün işlem görüp tamamen satılanlar
+    dayChange: round2(
+      [...new Set(trades.map((t) => t.symbol))].reduce((sum, sym) => sum + dayPL(trades, quotes[sym], sym, now).pl, 0),
+    ),
     netInvested: round2(netInvested),
   };
 }

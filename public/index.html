@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Harcamalarını, vazgeçtiklerini ve yatırımlarını takip eden tasarruf uygulaması." />
+    <!-- Kişisel linkteki kod başka sitelere Referer ile gönderilmesin (sunucu da aynı başlığı gönderir). -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+
+    <!-- Mobil tarayıcıda "Ana ekrana ekle" (PWA) -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tasarruf" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B0C0E" media="(prefers-color-scheme: dark)" />
+
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+        /* Uygulama yüklenene kadar beyaz parlama olmasın */
+        background-color: #0b0c0e;
+      }
+      @media (prefers-color-scheme: light) {
+        html,
+        body {
+          background-color: #f5f6f8;
+        }
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Bu uygulamayı kullanmak için JavaScript'i etkinleştirmen gerekiyor.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmountInput } from '@/components/AmountInput';
+import { showDialog } from '@/components/Dialog';
 import { Icon, type IconName } from '@/components/Icon';
 import { toast } from '@/components/Toast';
 import { AppText, Button, Card, Chip, EmptyState, IconButton, Segmented, tap, type SegmentOption } from '@/components/ui';
@@ -89,7 +90,7 @@ export default function TransferScreen() {
     if (value === null || noMainBalance || exceedsAvailable) return;
     const res = addTransfer(direction, value);
     if (!res.ok) {
-      Alert.alert('Aktarım yapılamadı', res.error);
+      showDialog('Aktarım yapılamadı', res.error);
       return;
     }
     toast.show({

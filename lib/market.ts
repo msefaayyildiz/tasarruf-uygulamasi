@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { bistName } from './bist';
 import type { PricePoint, Quote } from './types';
 
@@ -10,6 +12,13 @@ import type { PricePoint, Quote } from './types';
  *   + İş Yatırım'ın kendi sitesinin kullandığı veri servisi (1 yıllık günlük kapanış).
  */
 const BASE = 'https://query1.finance.yahoo.com/v8/finance/chart/';
+
+/**
+ * Web'de Yahoo ve İş Yatırım tarayıcıdan gelen isteklere izin vermiyor (CORS); istekler
+ * sitenin kendi sunucusu üzerinden gider (server/server.mjs → /api/proxy/...).
+ * TradingView tarayıcıya izin verdiği için doğrudan çağrılır.
+ */
+const VIA_PROXY = Platform.OS === 'web';
 const TIMEOUT_MS = 12_000;
 
 export class MarketError extends Error {
@@ -100,7 +109,10 @@ export async function fetchYahoo(sym: string): Promise<Quote> {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let res: Response;
   try {
-    res = await fetch(`${BASE}${encodeURIComponent(sym)}.IS?range=1y&interval=1d`, {
+    const yahooUrl = VIA_PROXY
+      ? `/api/proxy/yahoo/${encodeURIComponent(sym)}`
+      : `${BASE}${encodeURIComponent(sym)}.IS?range=1y&interval=1d`;
+    res = await fetch(yahooUrl, {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
     });
@@ -205,7 +217,7 @@ async function fetchIsYatirimHistory(sym: string): Promise<PricePoint[]> {
   // Bitiş yarın: günün kapanışı servise eklendiyse kesin dahil olsun (servis bunu gün sonundan biraz sonra ekler).
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const start = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-  const url = `${ISY_HISTORY}?hisse=${encodeURIComponent(sym)}&startdate=${isyDate(start)}&enddate=${isyDate(end)}`;
+  const url = `${VIA_PROXY ? '/api/proxy/isy' : ISY_HISTORY}?hisse=${encodeURIComponent(sym)}&startdate=${isyDate(start)}&enddate=${isyDate(end)}`;
   const res = await request(url, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new MarketError(`Yedek geçmiş servisi yanıt vermedi (${res.status}).`, 'network');
   let data: IsyResponse;

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tasarruf Uygulaması",
     "slug": "kucuk-isler",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kucukisler",
@@ -24,7 +24,10 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "lang": "tr",
+      "name": "Tasarruf Uygulaması",
+      "shortName": "Tasarruf"
     },
     "plugins": [
       "expo-router",

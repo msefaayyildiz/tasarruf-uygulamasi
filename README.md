@@ -9,9 +9,23 @@ Harcamalarını, almaktan vazgeçtiklerini ve gelirlerini takip eden bir kişise
 - **Yatırım:** Ana bakiyeden yatırım hesabına para aktarma ve geri çekme. BİST hisselerini lot bazında alma/satma, ortalama maliyet, kâr/zarar ve getiri yüzdeleri, 1 ay / 3 ay / 6 ay / 1 yıl değişim, hisse detayında fiyat grafiği. Fiyatlar Yahoo Finance'ten alınır; erişilemezse otomatik olarak TradingView (fiyat) ve İş Yatırım (geçmiş) kullanılır. Veriler ~15 dk gecikmelidir. **Gerçek para hareketi ya da gerçek alım satım yoktur;** bu bölüm yalnızca takip içindir.
 - **Analiz:** Haftalık, aylık ve yıllık grafikler. Kategori dağılımı, keyfi–zorunlu oranı, öne çıkan harcamalar ve önceki döneme göre karşılaştırma.
 - **İşlemler:** Günlük / haftalık / aylık görünüm (son 1 ay), gün gün gruplanmış liste, arama, tür ve kategori filtresi. Kayıtlar listeden silinmez; dokunarak düzeltilir.
-- **Ayarlar:** Açık / koyu / sistem teması, aylık bütçe, JSON olarak dışa ve içe aktarma, örnek veri.
+- **Ayarlar:** Açık / koyu / sistem teması, aylık bütçe, kişisel link (web), tüm verileri silme.
 - Sekmeler arasında kaydırarak geçiş.
 - Veriler yalnız cihazda saklanır; hesap gerekmez. İnternet yalnızca hisse fiyatlarını almak için kullanılır.
+
+## Web sitesi
+
+Uygulama aynı kodla masaüstü ve mobil tarayıcıda da çalışır (geniş ekranda sol menü, mobilde alt sekmeler; "Ana ekrana ekle" desteklenir).
+
+- **Ana link** (`site.com`): geçici oturum. Veriler yalnız o tarayıcı sekmesinde tutulur, sekme kapanınca silinir.
+- **Kişisel link** (`site.com/s/<kod>`): "Kişisel link oluştur" ile alınır. Veriler sunucuda saklanır; link hangi cihazda açılırsa açılsın aynı veriler gelir. Link bir şifre gibidir: bilen herkes erişebilir.
+
+Web sunucusu (`server/server.mjs`) ek paket gerektirmez: siteyi yayınlar, kişisel link verilerini dosya olarak saklar ve tarayıcının erişemediği fiyat kaynaklarına aracılık eder. Ubuntu kurulumu: [deploy/KURULUM.md](deploy/KURULUM.md).
+
+```bash
+npm run build:web   # dist/
+npm run serve       # http://127.0.0.1:3000
+```
 
 ## Teknoloji
 

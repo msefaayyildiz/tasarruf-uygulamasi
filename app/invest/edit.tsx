@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmountInput } from '@/components/AmountInput';
+import { showDialog } from '@/components/Dialog';
 import { Icon, type IconName } from '@/components/Icon';
 import { toast } from '@/components/Toast';
 import { AppText, Button, Card, Divider, EmptyState, IconButton } from '@/components/ui';
@@ -99,7 +100,7 @@ function TransferEditor({ transfer }: { transfer: InvestTransfer }) {
     if (value === null) return;
     const res = updateTransfer(transfer.id, value);
     if (!res.ok) {
-      Alert.alert('Düzeltilemedi', res.error);
+      showDialog('Düzeltilemedi', res.error);
       return;
     }
     toast.show({ tone: 'positive', title: 'Aktarım düzeltildi', message: `Yeni tutar ${formatTL(value)}` });
@@ -163,7 +164,7 @@ function TradeEditor({ trade }: { trade: Trade }) {
     if (price === null) return;
     const res = updateTrade(trade.id, { lots, price });
     if (!res.ok) {
-      Alert.alert('Düzeltilemedi', res.error);
+      showDialog('Düzeltilemedi', res.error);
       return;
     }
     toast.show({

@@ -1,0 +1,36 @@
+# /etc/systemd/system/tasarruf.service
+# Tasarruf Uygulaması web sunucusu (server/server.mjs). Ayrı ve yetkisi kısıtlı bir kullanıcıyla çalışır.
+[Unit]
+Description=Tasarruf Uygulamasi web sunucusu
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tasarruf
+Group=tasarruf
+WorkingDirectory=/opt/tasarruf
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=TRUST_PROXY=1
+Environment=DIST_DIR=/opt/tasarruf/dist
+Environment=DATA_DIR=/var/lib/tasarruf
+ExecStart=/usr/bin/node /opt/tasarruf/server/server.mjs
+Restart=always
+RestartSec=3
+
+# Sağlamlaştırma: yalnız veri klasörüne yazabilir, sistemin geri kalanı salt okunur.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/tasarruf
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
