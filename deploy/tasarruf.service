@@ -11,11 +11,12 @@ User=tasarruf
 Group=tasarruf
 WorkingDirectory=/opt/tasarruf
 Environment=NODE_ENV=production
-Environment=PORT=3000
+Environment=PORT=3070
 Environment=HOST=127.0.0.1
 Environment=TRUST_PROXY=1
 Environment=DIST_DIR=/opt/tasarruf/dist
 Environment=DATA_DIR=/var/lib/tasarruf
+Environment=BASE_PATH=/tasarruf
 ExecStart=/usr/bin/node /opt/tasarruf/server/server.mjs
 Restart=always
 RestartSec=3

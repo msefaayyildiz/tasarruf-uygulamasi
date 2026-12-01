@@ -2,6 +2,8 @@ import { Platform } from 'react-native';
 import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
 
+import { BASE_PATH, withBase } from './basePath';
+
 /**
  * Web'de veri saklama modları:
  *  - temp:   ana link (site.com). Veriler yalnız bu sekmede (sessionStorage); sekme kapanınca silinir.
@@ -23,7 +25,11 @@ const RETRY_MS = 5000;
 function detect(): { mode: StorageMode; token: string | null } {
   if (Platform.OS !== 'web') return { mode: 'native', token: null };
   if (typeof window === 'undefined') return { mode: 'temp', token: null };
-  const m = /^\/s\/([A-Za-z0-9_-]{32})\/?$/.exec(window.location.pathname);
+  // Site bir alt yolda olabilir (ör. /tasarruf/s/<kod>); önek çıkarılıp bakılır.
+  const path = window.location.pathname.startsWith(BASE_PATH)
+    ? window.location.pathname.slice(BASE_PATH.length)
+    : window.location.pathname;
+  const m = /^\/s\/([A-Za-z0-9_-]{32})\/?$/.exec(path);
   if (m) {
     window.sessionStorage.setItem(TOKEN_KEY, m[1]);
     return { mode: 'remote', token: m[1] };
@@ -37,7 +43,7 @@ function detect(): { mode: StorageMode; token: string | null } {
 export const session = detect();
 
 export function personalLink(token: string): string {
-  return `${window.location.origin}/s/${token}`;
+  return `${window.location.origin}${withBase(`/s/${token}`)}`;
 }
 
 // ------------------------------------------------------------------ senkron durumu
@@ -65,7 +71,7 @@ interface SessionPayload {
 
 /** Yeni kişisel link oluşturur; verilen veriyle başlar. */
 export async function createSession(data: Record<string, unknown>): Promise<string> {
-  const r = await fetch('/api/sessions', {
+  const r = await fetch(withBase('/api/sessions'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ data }),
@@ -77,7 +83,7 @@ export async function createSession(data: Record<string, unknown>): Promise<stri
 }
 
 export async function deleteSession(token: string): Promise<void> {
-  const r = await fetch(`/api/sessions/${token}`, { method: 'DELETE' });
+  const r = await fetch(withBase(`/api/sessions/${token}`), { method: 'DELETE' });
   if (!r.ok && r.status !== 404) throw new Error('Link silinemedi.');
 }
 
@@ -86,14 +92,14 @@ export function openSession(token: string) {
   // Geçici veriler artık linkte; sekmedeki kopya kalmasın.
   window.sessionStorage.removeItem(TEMP_KEY);
   window.sessionStorage.setItem(TOKEN_KEY, token);
-  window.location.assign(`/s/${token}`);
+  window.location.assign(withBase(`/s/${token}`));
 }
 
 /** Kişisel linkten çıkar: bu sekme ana linke döner (sunucudaki veriler silinmez). */
 export function leaveSession() {
   window.sessionStorage.removeItem(TOKEN_KEY);
   window.sessionStorage.removeItem(TEMP_KEY);
-  window.location.assign('/');
+  window.location.assign(withBase('/'));
 }
 
 // ------------------------------------------------------------------ zustand depoları
@@ -131,7 +137,7 @@ async function flush(): Promise<void> {
   pending = null;
   setSync({ status: 'saving' });
   try {
-    const r = await fetch(`/api/sessions/${session.token}`, {
+    const r = await fetch(withBase(`/api/sessions/${session.token}`), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ data: JSON.parse(body), baseVersion: version }),
@@ -177,7 +183,7 @@ const remoteStorage: StateStorage = {
     if (!session.token) return null;
     setSync({ status: 'loading' });
     try {
-      const r = await fetch(`/api/sessions/${session.token}`, { headers: { Accept: 'application/json' } });
+      const r = await fetch(withBase(`/api/sessions/${session.token}`), { headers: { Accept: 'application/json' } });
       if (r.status === 404) {
         locked = true;
         setSync({ status: 'notfound' });

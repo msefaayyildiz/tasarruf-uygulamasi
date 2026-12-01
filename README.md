@@ -20,11 +20,11 @@ Uygulama aynı kodla masaüstü ve mobil tarayıcıda da çalışır (geniş ekr
 - **Ana link** (`site.com`): geçici oturum. Veriler yalnız o tarayıcı sekmesinde tutulur, sekme kapanınca silinir.
 - **Kişisel link** (`site.com/s/<kod>`): "Kişisel link oluştur" ile alınır. Veriler sunucuda saklanır; link hangi cihazda açılırsa açılsın aynı veriler gelir. Link bir şifre gibidir: bilen herkes erişebilir.
 
-Web sunucusu (`server/server.mjs`) ek paket gerektirmez: siteyi yayınlar, kişisel link verilerini dosya olarak saklar ve tarayıcının erişemediği fiyat kaynaklarına aracılık eder. Ubuntu kurulumu: [deploy/KURULUM.md](deploy/KURULUM.md).
+Web sunucusu (`server/server.mjs`) ek paket gerektirmez: siteyi yayınlar, kişisel link verilerini dosya olarak saklar ve tarayıcının erişemediği fiyat kaynaklarına aracılık eder. Site `site.com/tasarruf` alt yolunda yayınlanacak şekilde ayarlıdır (`app.json` → `experiments.baseUrl`, sunucuda `BASE_PATH`). Mevcut bir sitenin altına Ubuntu kurulumu: [deploy/KURULUM.md](deploy/KURULUM.md).
 
 ```bash
 npm run build:web   # dist/
-npm run serve       # http://127.0.0.1:3000
+BASE_PATH=/tasarruf npm run serve   # http://127.0.0.1:3000/tasarruf/
 ```
 
 ## Teknoloji

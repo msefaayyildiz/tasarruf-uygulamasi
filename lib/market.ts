@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import { withBase } from './basePath';
 import { bistName } from './bist';
 import type { PricePoint, Quote } from './types';
 
@@ -110,7 +111,7 @@ export async function fetchYahoo(sym: string): Promise<Quote> {
   let res: Response;
   try {
     const yahooUrl = VIA_PROXY
-      ? `/api/proxy/yahoo/${encodeURIComponent(sym)}`
+      ? withBase(`/api/proxy/yahoo/${encodeURIComponent(sym)}`)
       : `${BASE}${encodeURIComponent(sym)}.IS?range=1y&interval=1d`;
     res = await fetch(yahooUrl, {
       signal: controller.signal,
@@ -217,7 +218,7 @@ async function fetchIsYatirimHistory(sym: string): Promise<PricePoint[]> {
   // Bitiş yarın: günün kapanışı servise eklendiyse kesin dahil olsun (servis bunu gün sonundan biraz sonra ekler).
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const start = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-  const url = `${VIA_PROXY ? '/api/proxy/isy' : ISY_HISTORY}?hisse=${encodeURIComponent(sym)}&startdate=${isyDate(start)}&enddate=${isyDate(end)}`;
+  const url = `${VIA_PROXY ? withBase('/api/proxy/isy') : ISY_HISTORY}?hisse=${encodeURIComponent(sym)}&startdate=${isyDate(start)}&enddate=${isyDate(end)}`;
   const res = await request(url, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new MarketError(`Yedek geçmiş servisi yanıt vermedi (${res.status}).`, 'network');
   let data: IsyResponse;

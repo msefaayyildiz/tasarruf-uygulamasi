@@ -7,6 +7,7 @@
 //
 // Ortam değişkenleri:
 //   PORT=3000  HOST=127.0.0.1  DIST_DIR=<proje>/dist  DATA_DIR=<proje>/data
+//   BASE_PATH=/tasarruf   (site bir alt yolda yayınlanıyorsa; app.json → experiments.baseUrl ile aynı olmalı)
 //   TRUST_PROXY=1   (nginx arkasında: istemci IP'si X-Forwarded-For'dan okunur)
 //
 // Güvenlik notu: kişisel link bir "taşıyıcı sır"dır; linki bilen herkes verilere erişir.
@@ -27,6 +28,8 @@ const DIST_DIR = resolve(process.env.DIST_DIR ?? join(ROOT, 'dist'));
 const DATA_DIR = resolve(process.env.DATA_DIR ?? join(ROOT, 'data'));
 const SESSIONS_DIR = join(DATA_DIR, 'sessions');
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+// "/tasarruf/" → "/tasarruf"; kök için boş.
+const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // bir kişinin tüm verisi için fazlasıyla yeterli
 const TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
@@ -322,6 +325,15 @@ async function handleStatic(req, res, pathname) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
+  // Alt yol: /tasarruf → /tasarruf/ yönlendir; önekin dışındaki istekler bu uygulamaya ait değil.
+  if (BASE_PATH) {
+    if (url.pathname === BASE_PATH) {
+      res.writeHead(301, { ...SECURITY_HEADERS, Location: `${BASE_PATH}/${url.search}` });
+      return res.end();
+    }
+    if (!url.pathname.startsWith(`${BASE_PATH}/`)) return send(res, 404, 'Not Found');
+    url.pathname = url.pathname.slice(BASE_PATH.length);
+  }
   const parts = url.pathname.split('/').filter(Boolean);
   const started = Date.now();
   res.on('finish', () => {
@@ -345,5 +357,5 @@ const server = createServer(async (req, res) => {
 
 await mkdir(SESSIONS_DIR, { recursive: true, mode: 0o700 });
 server.listen(PORT, HOST, () => {
-  log(`Tasarruf Uygulaması sunucusu: http://${HOST}:${PORT}  (dist: ${DIST_DIR}, veri: ${DATA_DIR})`);
+  log(`Tasarruf Uygulaması sunucusu: http://${HOST}:${PORT}${BASE_PATH}/  (dist: ${DIST_DIR}, veri: ${DATA_DIR})`);
 });
